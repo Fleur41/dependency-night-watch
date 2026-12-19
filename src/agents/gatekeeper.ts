@@ -42,6 +42,18 @@ export function createGatekeeper(deps: GatekeeperDeps) {
   const { gateTimeoutMs = GATE_TIMEOUT_MS, pollMs = POLL_MS } = deps;
   const again = <T>(action: () => Promise<T>, signal: AbortSignal) => retry(action, signal, deps.retryDelaysMs);
 
+  /** Throws if GitHub would refuse a push, so that no upgrade is paid for in vain. Pushes nothing. */
+  async function checkPushAccess(commit: string, signal: AbortSignal): Promise<void> {
+    try {
+      const args = ["push", "--dry-run", "origin", `${commit}:refs/heads/nightwatch/access-check`];
+      await again(() => git(args, { cwd: mirrorDir, signal }), signal);
+    } catch (error) {
+      signal.throwIfAborted();
+      const message = error instanceof Error ? error.message : String(error);
+      throw new Error(`cannot push to the target repo; GITHUB_TOKEN needs write access to Contents and Pull requests (${message})`);
+    }
+  }
+
   /** Before any work: stops a job whose branch or pull request already exists. */
   async function precheck({ job }: JobState, signal: AbortSignal): Promise<StepResult | undefined> {
     if (!github) return undefined;
@@ -141,7 +153,7 @@ export function createGatekeeper(deps: GatekeeperDeps) {
   }
 
   const steps: Pick<StepHandlers, "push" | "draft_pr" | "gate" | "finalize"> = { push, draft_pr: draftPr, gate, finalize };
-  return { precheck, ...steps };
+  return { checkPushAccess, precheck, ...steps };
 }
 
 function gateResult({ status, failedMetrics }: QualityGate): StepResult | string {

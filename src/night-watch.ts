@@ -65,8 +65,13 @@ export function createNightWatch(config: Config, options: NightWatchOptions): Cy
     checkpoints: new CheckpointStore(stateDir),
     ledger: new Ledger(stateDir),
     createLog: (cycle) => createLogger({ runsDir, cycle, redact, ...(echo ? { echo } : {}) }),
-    scout: (log, isFinished) =>
-      scout({ exec: recorded(recordFile), git: remoteGit, sonar, log, repoUrl, mirrorDir, maxJobs: config.maxJobsPerCycle, isFinished, signal }),
+    scout: async (log, isFinished) => {
+      const queue = await scout({
+        exec: recorded(recordFile), git: remoteGit, sonar, log, repoUrl, mirrorDir, maxJobs: config.maxJobsPerCycle, isFinished, signal
+      });
+      if (!dryRun && queue.jobs.length > 0) await gatekeeper.checkPushAccess(queue.baseCommit, signal);
+      return queue;
+    },
     stopLeftovers: () => stopLeftoverWorker(recordFile)
   };
 }

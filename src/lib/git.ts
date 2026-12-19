@@ -15,7 +15,7 @@ export function createGit(exec: Exec, token = ""): Git {
   const auth = token ? ["-c", `credential.https://github.com.helper=${TOKEN_HELPER}`] : [];
   return async (args, options = {}) => {
     const env = { ...options.env, GIT_TERMINAL_PROMPT: "0", ...(token ? { [TOKEN_VARIABLE]: token } : {}) };
-    const { stdout } = await exec("git", [...safe, ...auth, ...args], { ...options, env });
+    const { stdout } = await exec("git", [...safe, ...auth, ...args], { label: `git ${args[0]}`, ...options, env });
     return stdout.trim();
   };
 }

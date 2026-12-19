@@ -122,6 +122,14 @@ describe("gatekeeper", () => {
     expect(await gatekeeper.precheck(state, signal)).toBeUndefined();
   });
 
+  it("checks push access without pushing, and says what the token needs", async () => {
+    const { gatekeeper, calls } = setup();
+    await gatekeeper.checkPushAccess(COMMIT, signal);
+    expect(calls).toEqual([`push --dry-run origin ${COMMIT}:refs/heads/nightwatch/access-check`]);
+    const refused = setup({ git: async () => { throw new Error("git push exited 128: 403"); } });
+    await expect(refused.gatekeeper.checkPushAccess(COMMIT, signal)).rejects.toThrow(/write access to Contents.*403/);
+  });
+
   it("never overwrites a branch it did not push", async () => {
     const { run, calls } = setup({ remote: "0ther" });
     expect(await run("push")).toMatchObject({ status: "failed" });
