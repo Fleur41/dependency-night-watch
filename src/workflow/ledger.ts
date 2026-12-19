@@ -14,6 +14,10 @@ export class Ledger {
     return this.read()[jobKey(job)];
   }
 
+  all(): JobOutcome[] {
+    return Object.values(this.read());
+  }
+
   record(outcome: JobOutcome): void {
     writeJsonAtomic(this.path, { ...this.read(), [jobKey(outcome.job)]: outcome });
   }
