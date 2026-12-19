@@ -6,6 +6,8 @@ export interface ExecOptions {
   readonly env?: Readonly<Record<string, string>>;
   readonly timeoutMs?: number;
   readonly signal?: AbortSignal | undefined;
+  /** Names the command in error messages. Default: the command and its subcommand. */
+  readonly label?: string;
   /** Exit codes that are not errors. Default: only 0. */
   readonly okCodes?: readonly number[];
 }
@@ -71,7 +73,7 @@ export const exec: Exec = (command, args, options = {}) => {
     child.once("close", (exitCode) => {
       cleanUp();
       const code = exitCode ?? -1;
-      const name = `${command} ${args.find((arg) => /^[a-z]/.test(arg)) ?? ""}`.trim();
+      const name = options.label ?? `${command} ${args.find((arg) => /^[a-z]/.test(arg)) ?? ""}`.trim();
       if (stopReason) reject(new Error(`${name} ${stopReason}`));
       else if (!okCodes.includes(code)) reject(new Error(`${name} exited ${code}: ${tail(stderr || stdout)}`));
       else resolve({ code, stdout, stderr });

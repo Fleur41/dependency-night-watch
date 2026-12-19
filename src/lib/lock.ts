@@ -38,13 +38,18 @@ export async function acquireLock(path: string): Promise<LockResult> {
   });
 }
 
-export function isRunning({ pid, processStart: recorded }: Pick<LockOwner, "pid" | "processStart">): boolean {
+export function isAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
+    return true;
   } catch (error) {
     // EPERM means the process exists but belongs to someone else.
-    if ((error as NodeJS.ErrnoException).code !== "EPERM") return false;
+    return (error as NodeJS.ErrnoException).code === "EPERM";
   }
+}
+
+export function isRunning({ pid, processStart: recorded }: Pick<LockOwner, "pid" | "processStart">): boolean {
+  if (!isAlive(pid)) return false;
   const actual = processStart(pid);
   // When the start time cannot be read, assume the owner is alive rather than run twice.
   return actual === undefined || recorded === "unknown" || actual === recorded;
