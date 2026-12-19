@@ -23,6 +23,18 @@ export type Job = {
   to: string;
   kind: UpgradeKind;
   baseCommit: string;
+  /** npm audit severity, for security upgrades. */
+  severity?: string;
+};
+
+export type SonarIssues = { total: number; bugs: number; vulnerabilities: number; codeSmells: number };
+
+/** What the Scout hands on: the jobs of one cycle, and what a person should know about the rest. */
+export type JobQueue = {
+  baseCommit: string;
+  jobs: Job[];
+  notes: string[];
+  sonarIssues?: SonarIssues;
 };
 
 export type StepResult = {
