@@ -84,7 +84,9 @@ export function upgradePrompt({ pkg, from, to }: Job): string {
     `Upgrade the npm package ${pkg} from ${from} to ${to} in this repository.`,
     `Change its version in package.json, keeping the existing range style, and update the lockfile with npm so that exactly ${to} is installed.`,
     `This run may only use the network for ${REGISTRY_HOST}, and only in commands that name it. Add --registry=https://${REGISTRY_HOST}/ to each npm command that downloads packages, and run it on its own, not chained with other commands.`,
-    "Then fix any code that the upgrade breaks, and run the repository's tests.",
+    "Then fix any code that the upgrade breaks, and run `npm test`, plus the lint and type check scripts if there are any.",
+    "Do not run builds, servers or end-to-end tests: they may need hosts this run cannot reach, and the repository's CI covers them. List them as not run instead.",
+    "Do not read .env files, including .env.example.",
     "Keep the change small: do not upgrade other direct dependencies or refactor unrelated code.",
     "Do not delete, skip or weaken tests, do not change the scripts in package.json, and do not touch .github.",
     "Do not commit, push or change git settings. Finish with a short summary of what you changed and anything left broken."

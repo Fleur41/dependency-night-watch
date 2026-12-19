@@ -114,7 +114,7 @@ A finished job, failed ones included, is not tried again until the target repo's
 ## Security
 
 - Tirion and the target repo's scripts do not get the Sonar or GitHub token in their environment. Configured tokens are masked in logs, reports and saved output.
-- Tirion runs with its OS sandbox required and network consent for the npm registry only. Other permission prompts follow its `allow-and-record` mode: ordinary ones are approved once and printed to its saved output.
+- Tirion runs with its OS sandbox required and network consent for the npm registry only. Other permission prompts follow its `allow-and-record` mode: ordinary ones are approved once and printed to its saved output. **This can include rerunning a command outside the OS sandbox**, so the sandbox is not a guarantee. Look for `outside the OS sandbox` in `runs/tirion/`.
 - Upgrades that change `.github` or the scripts in `package.json` are refused and reported.
 - **Remaining risk:** the target repo's tests and its packages' install scripts run as your user, outside Tirion's sandbox, and can read your files. Use a separate machine account or a container for unattended runs.
 
@@ -124,6 +124,7 @@ A finished job, failed ones included, is not tried again until the target repo's
 - Vulnerabilities in indirect dependencies are listed under "Needs you" unless upgrading a direct dependency fixes them.
 - All pull requests start from the same base, so merging one can cause lockfile conflicts in the others.
 - The tests are not run on the base commit first. If they already fail there, every job fails.
+- Tirion is told not to run builds or end-to-end tests, because it can reach only the npm registry. Night Watch does not wait for the target repo's CI either, so check that CI is green before merging.
 - The quality gate is awaited for 30 minutes. After that the pull request stays a draft.
 
 ## Development

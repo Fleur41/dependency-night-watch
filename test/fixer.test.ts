@@ -106,6 +106,7 @@ describe("fixer", () => {
     expect(args.filter((arg) => arg.startsWith("--allow-network"))).toEqual(["--allow-network=registry.npmjs.org"]);
     expect(args.join(" ")).toContain("--access workspace --shell-sandbox required");
     expect(args.at(-1)).toContain("--registry=https://registry.npmjs.org/");
+    expect(args.at(-1)).toContain("Do not run builds, servers or end-to-end tests");
   });
 
   it.each([
