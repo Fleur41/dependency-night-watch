@@ -1,0 +1,26 @@
+{
+  "name": "dependency-night-watch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A team of agents that keeps a repo's npm dependencies up to date overnight.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "once": "node src/main.ts once",
+    "night": "node src/main.ts night",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.5.0",
+    "@future-agi/omega-memory": "^1.5.0",
+    "@future-agi/omega-sdk": "^1.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
