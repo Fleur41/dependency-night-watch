@@ -25,6 +25,10 @@ describe("config", () => {
     expect(() => parseConfig({ ...ENV, ...change })).toThrow(name);
   });
 
+  it("says what to set when the settings file is missing", () => {
+    expect(() => loadConfig(join(tempDir(), "missing-settings"), {})).toThrow(/TARGET_REPO is missing.*example/);
+  });
+
   it("takes DRY_RUN from the shell, but secrets only from .env", () => {
     const file = join(tempDir(), ".env");
     writeFileSync(file, Object.entries(ENV).map(([name, value]) => `${name}=${value}`).join("\n"));
