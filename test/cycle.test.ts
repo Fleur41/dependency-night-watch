@@ -97,6 +97,29 @@ describe("renderReport", () => {
     expect(text).not.toContain("last-week");
   });
 
+  it("lists each upgrade once, keeping the try that says where its pull request stands", () => {
+    const pr = { test: { status: "ok" }, draft_pr: { status: "ok", data: { url: url(1) } } } as const;
+    const skip = { status: "skipped", reason: "open pull request already exists", job: { ...JOB, baseCommit: "newer" } } as const;
+    const text = render({
+      outcomes: [
+        outcome({ status: "failed", reason: "no quality gate result in time", results: pr, finishedAt: "2026-01-02T01:00:00Z" }),
+        outcome({ ...skip, finishedAt: "2026-01-02T03:00:00Z" })
+      ]
+    });
+    expect(text).toContain("0 updated, 1 failed, 0 skipped");
+    expect(text).toContain(`- Look at @types/left-pad@1.0.1: ${url(1)} (no quality gate result in time)`);
+    expect(text).not.toContain("already exists");
+
+    const later = render({
+      outcomes: [
+        outcome({ ...skip, finishedAt: "2026-01-02T02:00:00Z" }),
+        outcome({ ...skip, reason: "closed pull request already exists", finishedAt: "2026-01-02T03:00:00Z" })
+      ]
+    });
+    expect(later).toContain("0 updated, 0 failed, 1 skipped");
+    expect(later).toContain("(closed pull request already exists)");
+  });
+
   it("never calls the gate passed in a dry run", () => {
     const text = render({ dryRun: true, outcomes: [outcome({ results: { test: { status: "ok" }, gate: { status: "skipped" } } })] });
     expect(text).toContain("1 would be updated");

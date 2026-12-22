@@ -32,7 +32,7 @@ export function writeReport(runsDir: string, input: Omit<ReportInput, "log">, re
 export function renderReport(input: ReportInput): string {
   const { dryRun, now, problems, queue } = input;
   const recent = (time: string) => Date.parse(time) > now.getTime() - DAY_MS;
-  const outcomes = input.outcomes.filter((outcome) => recent(outcome.finishedAt));
+  const outcomes = latestPerUpgrade(input.outcomes.filter((outcome) => recent(outcome.finishedAt)));
   const updated = outcomes.filter((outcome) => outcome.status === "updated");
   const failed = outcomes.filter((outcome) => outcome.status === "failed");
   const skipped = outcomes.filter((outcome) => outcome.status === "skipped");
@@ -55,6 +55,24 @@ export function renderReport(input: ReportInput): string {
         : "Not read in the latest cycle."
     ])
   ].join("\n\n") + "\n";
+}
+
+/**
+ * One line per upgrade. A later cycle on a new base commit retries the same package and version, shares the
+ * branch and pull request, and is usually skipped because that pull request exists. The latest try that got
+ * further says more about the pull request, so a skip is shown only when there is no other try.
+ */
+function latestPerUpgrade(outcomes: readonly JobOutcome[]): JobOutcome[] {
+  const rank = (outcome: JobOutcome) => [outcome.status === "skipped" ? 0 : 1, Date.parse(outcome.finishedAt)] as const;
+  const latest = new Map<string, JobOutcome>();
+  for (const outcome of outcomes) {
+    const label = jobLabel(outcome.job);
+    const seen = latest.get(label);
+    const [tier, time] = rank(outcome);
+    const [seenTier, seenTime] = seen ? rank(seen) : [-1, 0];
+    if (tier > seenTier || (tier === seenTier && time >= seenTime)) latest.set(label, outcome);
+  }
+  return [...latest.values()];
 }
 
 function needsYou(
