@@ -17,6 +17,10 @@ Built for the Night Shift hackathon, it takes over a job I'd normally do myself:
 
 *From the morning report of 21 December 2026, showing its Updated and Failed sections.*
 
+![GitHub list of the 8 pull requests opened by Night Watch: 3 open and 5 merged, all with 5 of 5 checks passing](docs/pull-requests.png)
+
+*The 8 pull requests on 22 December 2026. They appear under my account because the agents use my GitHub token. [See the live list](https://github.com/Fleur41/floki24-commerce/pulls?q=is%3Apr+head%3Anightwatch).*
+
 Giving a demo? See [DEMO.md](DEMO.md) for a step-by-step script.
 
 **Contents**
