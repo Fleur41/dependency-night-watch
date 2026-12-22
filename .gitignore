@@ -1,5 +1,8 @@
 node_modules/
 .env
-runs/
+# Only the step logs and morning reports of real runs are published.
+runs/*
+!runs/nightwatch-*.jsonl
+!runs/morning-report-*.md
 work/
 coverage/

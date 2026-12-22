@@ -21,6 +21,12 @@ Built for the Night Shift hackathon, it takes over a job I'd normally do myself:
 
 *The 8 pull requests on 22 December 2026. They appear under my account because the agents use my GitHub token. [See the live list](https://github.com/Fleur41/floki24-commerce/pulls?q=is%3Apr+head%3Anightwatch).*
 
+### Pulling the plug
+
+[![Animated log of a run killed with kill -9 during an upgrade, then restarted: it reports the crash, resumes at the upgrade step, passes the tests and finishes](docs/pull-the-plug.gif)](docs/pull-the-plug.mp4)
+
+*A dry run on 22 December 2026, killed with `kill -9` during an upgrade and started again. Animated from the run's real log lines, with waits shortened and some lines hidden. [Watch the video](docs/pull-the-plug.mp4), or [try it yourself](#8-pull-the-plug-test).*
+
 Giving a demo? See [DEMO.md](DEMO.md) for a step-by-step script.
 
 **Contents**
@@ -238,7 +244,7 @@ Only Tirion calls cost model credit. In testing, one upgrade cost between $0.09 
 
 ## 7. Reading the results
 
-Everything is in `runs/` (or `runs/dry-run/` for dry runs):
+Everything is in `runs/` (or `runs/dry-run/` for dry runs). The step logs and morning reports of real runs are committed to this repo; the rest stays on your machine.
 
 | Path | What it is |
 |---|---|
@@ -383,3 +389,8 @@ test/                one test file per area, including a SIGKILL crash test
 ```
 
 Built on [Omega](https://github.com/future-agi/omega) (`@future-agi/omega-core`), following its crash-safe workflow, nightly agent and CLI subagent examples.
+
+### AI tools used
+
+- **Tirion** built the project from the brief in [PROMPT.md](PROMPT.md), and is the coding agent the Fixer runs for every upgrade.
+- **Claude Code** helped with this README's results section, the screenshots, the pull-the-plug clip and the hackathon write-up.
