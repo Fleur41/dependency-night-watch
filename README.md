@@ -4,6 +4,8 @@ A team of AI agents that keeps a GitHub repo's npm dependencies up to date overn
 
 Every night it finds outdated and vulnerable packages, upgrades them one at a time with the Tirion coding agent, runs the tests itself, opens a **draft** pull request per upgrade, waits for the SonarQube Cloud quality gate, and marks the pull request ready only if the tests and the gate both passed. **It never merges.** If the machine crashes or the process is killed, the next start picks up exactly where it stopped.
 
+Giving a demo? See [DEMO.md](DEMO.md) for a step-by-step script.
+
 **Contents**
 
 1. [What the agents do](#1-what-the-agents-do)
