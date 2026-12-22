@@ -7,8 +7,8 @@ import { runJob } from "../src/workflow/job-workflow.ts";
 import { Ledger } from "../src/workflow/ledger.ts";
 import { JOB, fakeHandlers } from "./helpers.ts";
 
-const dir = process.argv[2];
-if (!dir) throw new Error("usage: crash-child.ts <state dir>");
+// The crash test starts this script inside the state folder.
+const dir = process.cwd();
 
 const redact = (text: string) => text;
 setInterval(() => {}, 1_000);

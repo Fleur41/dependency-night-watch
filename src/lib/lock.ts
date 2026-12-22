@@ -57,8 +57,8 @@ export function isRunning({ pid, processStart: recorded }: Pick<LockOwner, "pid"
 
 export function processStart(pid: number): string | undefined {
   try {
-    const env = { PATH: process.env.PATH ?? "/usr/bin:/bin", LC_ALL: "C", TZ: "UTC" };
-    const started = execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], {
+    const env = { LC_ALL: "C", TZ: "UTC" };
+    const started = execFileSync("/bin/ps", ["-o", "lstart=", "-p", String(pid)], {
       env,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]

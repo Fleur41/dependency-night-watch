@@ -92,7 +92,7 @@ describe("runJob", () => {
     const dir = tempDir();
     const callsFile = join(dir, "calls.txt");
     const readCalls = () => (existsSync(callsFile) ? readFileSync(callsFile, "utf8").trim().split("\n") : []);
-    const child = spawn(process.execPath, [fileURLToPath(new URL("./crash-child.ts", import.meta.url)), dir], { stdio: "ignore" });
+    const child = spawn(process.execPath, [fileURLToPath(new URL("./crash-child.ts", import.meta.url))], { cwd: dir, stdio: "ignore" });
     const exited = once(child, "exit");
     try {
       await vi.waitFor(() => expect(readCalls()).toContain("test"), { timeout: 20_000, interval: 25 });
