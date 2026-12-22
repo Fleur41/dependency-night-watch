@@ -114,9 +114,15 @@ describe("scout", () => {
     expect(queue.notes).toEqual([expect.stringContaining("HTTP 503")]);
   });
 
-  it("fails instead of reporting no work when npm itself fails", async () => {
+  it("fails instead of reporting no work when npm outdated fails", async () => {
     const failed = { code: 1, stdout: '{"error":{"code":"ENOTFOUND","summary":"registry unreachable"}}' };
     await expect(run({ outdated: failed, audit })).rejects.toThrow("ENOTFOUND");
-    await expect(run({ outdated, audit: failed })).rejects.toThrow("ENOTFOUND");
+  });
+
+  it("still queues upgrades when npm audit fails, and says security was not checked", async () => {
+    const failed = { code: 1, stdout: '{"error":{"code":"ETIMEDOUT","summary":"audit endpoint slow"}}' };
+    const { queue } = await run({ outdated, audit: failed });
+    expect(queue.jobs.map((job) => job.pkg)).toEqual(["minimist"]);
+    expect(queue.notes[0]).toMatch(/^Security fixes were not checked this cycle: .*ETIMEDOUT/);
   });
 });

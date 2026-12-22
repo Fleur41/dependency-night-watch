@@ -32,7 +32,7 @@ flowchart TD
   Reporter --> Report["morning-report-YYYY-MM-DD.md"]
 ```
 
-`prepare` to `commit` belong to the Fixer, `push` to `finalize` to the Gatekeeper.
+`prepare` to `commit` belong to the Fixer, `push` to `finalize` to the Gatekeeper. Before any job, a real run checks with a `git push --dry-run` that GitHub will accept the branch, so a token without write access costs no model credit.
 
 ## Setup
 
@@ -77,7 +77,7 @@ Stop it with Ctrl+C. The next start resumes the unfinished job. Every Tirion cal
 
 Everything is in `runs/`, or in `runs/dry-run/` for dry runs:
 
-- `morning-report-YYYY-MM-DD.md` covers the last 24 hours. Start with "Needs you".
+- `morning-report-YYYY-MM-DD.md` covers the last 24 hours. Start with "Needs you". Each upgrade appears once, as the try that says most about its pull request.
 - `nightwatch-YYYY-MM-DD.jsonl` has one line per step: `time`, `cycle`, `agent`, `job`, `step`, `status`, `durationMs`, `detail`.
 - `tirion/` holds Tirion's output for each job.
 - `state/` holds the queue, checkpoints and ledger.
@@ -125,7 +125,8 @@ A finished job, failed ones included, is not tried again until the target repo's
 - All pull requests start from the same base, so merging one can cause lockfile conflicts in the others.
 - The tests are not run on the base commit first. If they already fail there, every job fails.
 - Tirion is told not to run builds or end-to-end tests, because it can reach only the npm registry. Night Watch does not wait for the target repo's CI either, so check that CI is green before merging.
-- The quality gate is awaited for 30 minutes. After that the pull request stays a draft.
+- The quality gate is awaited for 30 minutes. After that the pull request stays a draft. A pull request opened before SonarQube Cloud analyses pull requests is never scanned: update its branch to trigger a scan, then mark it ready yourself.
+- If `npm audit` fails or takes over 3 minutes, that cycle queues only ordinary upgrades and the report says security fixes were not checked.
 
 ## Development
 

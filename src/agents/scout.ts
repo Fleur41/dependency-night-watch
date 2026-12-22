@@ -31,6 +31,8 @@ interface NpmError {
 }
 
 const NPM_TIMEOUT_MS = 600_000;
+// The audit service sometimes hangs; the next cycle tries again.
+const AUDIT_TIMEOUT_MS = 180_000;
 
 /** Updates the mirror clone, checks its dependencies and open SonarQube issues, and builds the job queue. */
 export async function scout(deps: ScoutDeps): Promise<JobQueue> {
@@ -48,23 +50,38 @@ export async function scout(deps: ScoutDeps): Promise<JobQueue> {
   // Install scripts stay off: nothing from the target repo runs in the clone that is pushed from.
   await timed(log, "install", () => npm(deps, ["ci", "--ignore-scripts", "--no-audit", "--no-fund"]));
   const outdated = await timed(log, "outdated", () => npmJson<Outdated>(deps, ["outdated", "--json"]));
-  const audit = await timed(log, "audit", () =>
-    npmJson<{ vulnerabilities?: Record<string, Vulnerability> }>(deps, ["audit", "--json"])
-  );
-  if (!audit.vulnerabilities) throw new Error("npm audit returned no vulnerability list");
+  const audit = await readAudit(deps);
 
   const queue = buildQueue({
     baseCommit,
     direct,
     installed: installedVersions(mirrorDir, direct),
     outdated,
-    vulnerabilities: Object.values(audit.vulnerabilities),
+    vulnerabilities: audit.vulnerabilities,
     maxJobs: deps.maxJobs,
     isFinished: deps.isFinished
   });
+  if (audit.problem) queue.notes.unshift(audit.problem);
   const sonarIssues = await readSonarIssues(deps, queue.notes);
   log({ agent: "scout", step: "queue", status: "ok", detail: `${queue.jobs.length} job(s) queued` });
   return { ...queue, ...(sonarIssues ? { sonarIssues } : {}) };
+}
+
+/**
+ * A slow or failing audit service does not stop the other upgrades. Security fixes are then missing from the
+ * queue, which the report says plainly.
+ */
+async function readAudit(deps: ScoutDeps): Promise<{ vulnerabilities: Vulnerability[]; problem?: string }> {
+  try {
+    const audit = await timed(deps.log, "audit", () =>
+      npmJson<{ vulnerabilities?: Record<string, Vulnerability> }>(deps, ["audit", "--json"], AUDIT_TIMEOUT_MS)
+    );
+    if (!audit.vulnerabilities) throw new Error("npm audit returned no vulnerability list");
+    return { vulnerabilities: Object.values(audit.vulnerabilities) };
+  } catch (error) {
+    deps.signal.throwIfAborted();
+    return { vulnerabilities: [], problem: `Security fixes were not checked this cycle: ${messageOf(error)}` };
+  }
 }
 
 /** SonarQube being down does not stop the upgrades; it is noted for the report. */
@@ -87,12 +104,12 @@ function installedVersions(dir: string, packages: ReadonlySet<string>): Record<s
   );
 }
 
-const npm = ({ exec, mirrorDir, signal }: ScoutDeps, args: readonly string[], okCodes = [0]) =>
-  exec("npm", args, { cwd: mirrorDir, signal, timeoutMs: NPM_TIMEOUT_MS, okCodes });
+const npm = ({ exec, mirrorDir, signal }: ScoutDeps, args: readonly string[], okCodes = [0], timeoutMs = NPM_TIMEOUT_MS) =>
+  exec("npm", args, { cwd: mirrorDir, signal, timeoutMs, okCodes });
 
 /** `npm outdated` and `npm audit` exit 1 both when they find something and when they fail. */
-async function npmJson<T extends object>(deps: ScoutDeps, args: readonly string[]): Promise<T> {
-  const { code, stdout, stderr } = await npm(deps, args, [0, 1]);
+async function npmJson<T extends object>(deps: ScoutDeps, args: readonly string[], timeoutMs?: number): Promise<T> {
+  const { code, stdout, stderr } = await npm(deps, args, [0, 1], timeoutMs);
   if (stdout.trim() === "") {
     if (code === 0) return {} as T;
     throw new Error(`npm ${args[0]} failed: ${stderr.trim().slice(-500)}`);
