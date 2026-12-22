@@ -34,7 +34,7 @@ DRY_RUN=1 MAX_JOBS_PER_CYCLE=3 npm run once
 
 - Note how long the `upgrade` step takes. It was 45 seconds to 2 minutes in testing, and that is your window for the pull-the-plug kill.
 - If every job says `skipped - open pull request already exists`, the queue is full of upgrades that already have PRs. Raise `MAX_JOBS_PER_CYCLE` until one job reaches `upgrade: started`.
-- The dry run uses a little model credit, about $0.10 to $0.50 per upgrade.
+- The dry run uses a little model credit, about $0.10 to $0.70 per upgrade.
 
 ### Prepare the screen
 
@@ -202,7 +202,7 @@ No. A lock file allows one run at a time. It is only taken over when its owner p
 Tokens come only from `.env`, which is git-ignored. They are kept out of Tirion's and the tests' environment and masked in every log and report. Git gets the token through a credential helper, never in a URL.
 
 **"How much does it cost?"**
-Only the Tirion upgrade costs model credit: between $0.09 and $0.46 per upgrade in our runs. `MAX_JOBS_PER_CYCLE` caps the cost of each cycle.
+Only the Tirion upgrade costs model credit: between $0.09 and $0.72 per upgrade in our runs. `MAX_JOBS_PER_CYCLE` caps the cost of each cycle.
 
 **"What are the limits?"**
 npm projects with a lockfile only. PRs share a base, so merging one may cause lockfile conflicts in others; the report warns about it. The tests and package install scripts run as the local user, so for real use we'd run it in a container.

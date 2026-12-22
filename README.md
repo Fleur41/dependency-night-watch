@@ -4,6 +4,19 @@ A team of AI agents that keeps a GitHub repo's npm dependencies up to date overn
 
 Every night it finds outdated and vulnerable packages, upgrades them one at a time with the Tirion coding agent, runs the tests itself, opens a **draft** pull request per upgrade, waits for the SonarQube Cloud quality gate, and marks the pull request ready only if the tests and the gate both passed. **It never merges.** If the machine crashes or the process is killed, the next start picks up exactly where it stopped.
 
+## What happened on real runs
+
+Built for the Night Shift hackathon, it takes over a job I'd normally do myself: keeping npm packages up to date. On 21 and 22 December 2026 it worked on [floki24-commerce](https://github.com/Fleur41/floki24-commerce):
+
+- **It refused to approve its own work.** On the first pull request, a Next.js security upgrade ([#1](https://github.com/Fleur41/floki24-commerce/pull/1)), the tests passed but no SonarQube quality gate result arrived within 30 minutes. The Gatekeeper left it as a draft and put the reason in the morning report. SonarQube was not analysing the pull request, so I added a scan to the repo's CI.
+- **The next 7 upgrades passed both the tests and the quality gate:** [#3](https://github.com/Fleur41/floki24-commerce/pull/3), [#4](https://github.com/Fleur41/floki24-commerce/pull/4), [#5](https://github.com/Fleur41/floki24-commerce/pull/5), [#9](https://github.com/Fleur41/floki24-commerce/pull/9), [#10](https://github.com/Fleur41/floki24-commerce/pull/10), [#11](https://github.com/Fleur41/floki24-commerce/pull/11), [#12](https://github.com/Fleur41/floki24-commerce/pull/12).
+- **Cost:** $1.73 in model credit for the 8 pull requests.
+- **The agents merged none of them.** That is still a person's job.
+
+![Morning report for 21 December 2026: the @types/react upgrade passed the tests and the quality gate, and the Next.js upgrade is listed as failed because no quality gate result arrived in time](docs/morning-report.png)
+
+*From the morning report of 21 December 2026, showing its Updated and Failed sections.*
+
 Giving a demo? See [DEMO.md](DEMO.md) for a step-by-step script.
 
 **Contents**
@@ -215,7 +228,7 @@ On Linux, run `npm run night` inside `tmux` or `screen` so it survives closing t
 
 ### 6.4 Cost
 
-Only Tirion calls cost model credit. In testing, one upgrade cost between $0.09 and $0.46. A cycle costs at most about `MAX_JOBS_PER_CYCLE` Tirion calls; a cycle with nothing to upgrade costs nothing. Each call's cost is on the last line of its output in `runs/tirion/`.
+Only Tirion calls cost model credit. In testing, one upgrade cost between $0.09 and $0.72. A cycle costs at most about `MAX_JOBS_PER_CYCLE` Tirion calls; a cycle with nothing to upgrade costs nothing. Each call's cost is on the last line of its output in `runs/tirion/`.
 
 ---
 
